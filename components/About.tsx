@@ -16,7 +16,7 @@ export function About() {
                 <div className="w-full h-full rounded-full shadow-lg flex items-center justify-center overflow-hidden object-cover ring-4 ring-purple-300 dark:ring-purple-800">
                   <Image
                     src="/Moi2.png"
-                    alt="avatar"
+                    alt="Tom Marchal, développeur web freelance"
                     width={300}
                     height={300}
                     className="object-cover w-full h-full"

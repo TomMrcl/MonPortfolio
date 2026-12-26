@@ -854,7 +854,7 @@ export default function AdminDashboard() {
   // ── Render ────────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-neutral-900 text-white">
+    <div className="admin-ui min-h-screen bg-neutral-900 text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12">
 
         {/* Header */}

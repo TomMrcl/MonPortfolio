@@ -12,7 +12,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async signIn({ user }) {
       // C'est ici qu'on vérifie que c'est bien toi
       // Si l'email ne correspond pas au tien → accès refusé
-      return user.email === process.env.ADMIN_EMAIL
+      return user.email?.trim().toLowerCase() === process.env.ADMIN_EMAIL?.trim().toLowerCase()
     },
   },
 })

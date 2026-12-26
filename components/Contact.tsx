@@ -8,6 +8,7 @@ type FormData = {
   name: string;
   email: string;
   message: string;
+  website?: string;
 };
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
@@ -79,13 +80,23 @@ export function Contact() {
             {/* Formulaire */}
             <div className="relative">
               {submitStatus === "success" && (
-                <div className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-full shadow-lg text-sm sm:text-base w-max max-w-[calc(100vw-2rem)]">
+                <div role="status" aria-live="polite" className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-full shadow-lg text-sm sm:text-base w-max max-w-[calc(100vw-2rem)]">
                   <CheckCircle2 size={18} className="shrink-0" />
                   <span>Message envoyé !</span>
                 </div>
               )}
 
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="website">Site web</label>
+                  <input
+                    id="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    {...register("website")}
+                  />
+                </div>
                 {/* Nom */}
                 <div>
                   <label htmlFor="name" className="block text-zinc-900 dark:text-white mb-2">
@@ -170,7 +181,7 @@ export function Contact() {
                 </button>
 
                 {submitStatus === "error" && (
-                  <p className="text-red-600 dark:text-red-400 text-center">
+                  <p className="text-red-600 dark:text-red-400 text-center" role="alert">
                     Une erreur est survenue. Merci de réessayer.
                   </p>
                 )}
@@ -186,7 +197,12 @@ export function Contact() {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">Email</h3>
-                    <p className="text-zinc-600 dark:text-zinc-400">tomarchal02@gmail.com</p>
+                    <a
+                      href="mailto:tomarchal02@gmail.com"
+                      className="text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                    >
+                      tomarchal02@gmail.com
+                    </a>
                   </div>
                 </div>
               </div>

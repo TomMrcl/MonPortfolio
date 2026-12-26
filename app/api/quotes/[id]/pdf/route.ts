@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import PDFDocument from "pdfkit";
+import { requireAdmin } from "@/lib/admin";
 
 type Params = Promise<{ id: string }>;
 
@@ -50,12 +50,6 @@ const DEFAULT_PRICES: Record<string, number> = {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmtDate   = (d: Date)   => d.toLocaleDateString("fr-FR");
 const fmtAmount = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
-
-async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.email || session.user.email !== process.env.ADMIN_EMAIL) return null;
-  return session;
-}
 
 // ── Route ─────────────────────────────────────────────────────────────────────
 export async function GET(_req: Request, { params }: { params: Params }) {

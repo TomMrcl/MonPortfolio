@@ -1,30 +1,25 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-
-async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.email || session.user.email !== process.env.ADMIN_EMAIL) {
-    return null;
-  }
-  return session;
-}
+import { requireAdmin } from "@/lib/admin";
+import { analyticsSchema } from "@/lib/validation";
+import { getClientIp, rateLimit } from "@/lib/security";
 
 function detectDevice(userAgent: string): "mobile" | "desktop" {
   return /mobile|android|iphone|ipad|tablet/i.test(userAgent) ? "mobile" : "desktop";
 }
 
 export async function POST(req: Request) {
-  const session = await requireAdmin();
-  if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  const limited = rateLimit(`analytics:${getClientIp(req)}`, 60, 60 * 60 * 1000);
+  if (!limited.success) return NextResponse.json({ error: "Trop de requêtes." }, { status: 429 });
 
-  const { path } = await req.json();
-  if (!path) return NextResponse.json({ error: "path requis" }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  const parsed = analyticsSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Chemin invalide." }, { status: 400 });
 
   const device = detectDevice(req.headers.get("user-agent") ?? "");
 
-  const view = await prisma.pageView.create({ data: { path, device } });
-  return NextResponse.json(view, { status: 201 });
+  await prisma.pageView.create({ data: { path: parsed.data.path, device } });
+  return new NextResponse(null, { status: 204 });
 }
 
 export async function GET() {

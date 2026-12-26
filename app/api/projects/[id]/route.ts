@@ -1,37 +1,30 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin";
+import { projectPatchSchema } from "@/lib/validation";
 
 type Params = Promise<{ id: string }>;
-
-async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.email || session.user.email !== process.env.ADMIN_EMAIL) return null;
-  return session;
-}
 
 export async function PATCH(req: Request, { params }: { params: Params }) {
   const session = await requireAdmin();
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
   const { id } = await params;
-  const body = await req.json();
-  const { name, client, description, status, progress, quoteId, invoiceId, quoteStatus, paid, maintenance, startDate, endDate, notes } = body;
+  const body = await req.json().catch(() => null);
+  const parsed = projectPatchSchema.safeParse(body);
+  if (!parsed.success || Object.keys(parsed.data).length === 0) {
+    return NextResponse.json({ error: "Modification de projet invalide." }, { status: 400 });
+  }
 
-  const data: Record<string, unknown> = {};
-  if (name !== undefined)        data.name        = name;
-  if (client !== undefined)      data.client      = client;
-  if (description !== undefined) data.description = description;
-  if (status !== undefined)      data.status      = status;
-  if (progress !== undefined)    data.progress    = parseInt(progress);
-  if (quoteId !== undefined)     data.quoteId     = quoteId;
-  if (invoiceId !== undefined)   data.invoiceId   = invoiceId;
-  if (quoteStatus !== undefined) data.quoteStatus = quoteStatus;
-  if (paid !== undefined)        data.paid        = paid;
-  if (maintenance !== undefined) data.maintenance = maintenance;
-  if (startDate !== undefined)   data.startDate   = startDate ? new Date(startDate) : null;
-  if (endDate !== undefined)     data.endDate     = endDate ? new Date(endDate) : null;
-  if (notes !== undefined)       data.notes       = notes;
+  const data = {
+    ...parsed.data,
+    startDate: parsed.data.startDate === undefined
+      ? undefined
+      : parsed.data.startDate ? new Date(parsed.data.startDate) : null,
+    endDate: parsed.data.endDate === undefined
+      ? undefined
+      : parsed.data.endDate ? new Date(parsed.data.endDate) : null,
+  };
 
   try {
     const project = await prisma.project.update({ where: { id }, data });

@@ -1,28 +1,47 @@
-🌐 **Mon Portfolio - Tom Marchal**
+# Portfolio — Tom Marchal
 
-Bienvenue sur mon portfolio personnel !
-Ce projet a pour objectif de présenter mes compétences, mes projets et mes services en tant que développeur web freelance.
+Portfolio professionnel construit avec Next.js, TypeScript, Tailwind CSS et Prisma.
+Il comprend un site vitrine, un formulaire de contact envoyé avec Resend, des statistiques de visite respectueuses de la vie privée et un espace d'administration protégé par Google OAuth.
 
-🚀 **Stack utilisée**
+## Fonctionnalités
 
-Next.js 15 – Framework React moderne pour le front-end
+- Site responsive avec thème clair/sombre et navigation accessible
+- Présentation des services, projets, avis et processus de collaboration
+- Formulaire de contact validé, protégé contre les bots et limité contre les abus
+- Espace admin : devis, factures PDF, projets, finances et statistiques
+- Métadonnées SEO, sitemap, robots.txt et image Open Graph générée dynamiquement
 
-TypeScript – Typage statique pour un code plus robuste
+## Prérequis
 
-TailwindCSS – Pour un design moderne, responsive et rapide à mettre en place
+- Node.js 20 ou plus récent
+- Une base PostgreSQL
+- Des identifiants OAuth Google
+- Une clé API Resend pour les emails
 
-Lucide-react – Librairie d’icônes simple et élégante
+## Installation
 
-Formspree – Gestion du formulaire de contact sans backend
+```bash
+npm install
+cp .env.example .env.local
+npx prisma migrate dev
+npm run dev
+```
 
-✨ **Fonctionnalités**
+Ouvrir ensuite `http://localhost:3000`.
 
-🎨 Dark/Light mode avec un switch dynamique
+## Variables d'environnement
 
-🖼️ Présentation de mes projets avec images, tags et liens externes
+Copier `.env.example` vers `.env.local` et renseigner toutes les valeurs. Les fichiers `.env*` sont ignorés par Git : ne jamais les versionner.
 
-📩 Formulaire de contact fonctionnel avec Formspree (envoi sans rechargement de page)
+## Vérifications avant déploiement
 
-💼 Section services avec mise en avant des offres et possibilité de demander un devis
+```bash
+npx tsc --noEmit
+npm run build
+```
 
-📱 Responsive design (mobile-first)
+Configurer les mêmes variables d'environnement sur la plateforme de déploiement, exécuter les migrations Prisma et définir `NEXT_PUBLIC_SITE_URL` avec l'URL de production.
+
+## Limitation de débit
+
+Les routes publiques de contact et de statistiques utilisent une protection en mémoire. Elle convient à une instance unique ; sur une plateforme serverless ou avec plusieurs instances, la remplacer par un stockage partagé (par exemple Redis/Upstash) afin qu'elle s'applique globalement.

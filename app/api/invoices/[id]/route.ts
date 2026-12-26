@@ -1,34 +1,27 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin";
+import { invoicePatchSchema } from "@/lib/validation";
 
 type Params = Promise<{ id: string }>;
-
-async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.email || session.user.email !== process.env.ADMIN_EMAIL) return null;
-  return session;
-}
 
 export async function PATCH(req: Request, { params }: { params: Params }) {
   const session = await requireAdmin();
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
   const { id } = await params;
-  const body = await req.json();
-  const { status, notes, amount, client, email, phone, project, services, prices, dueDate } = body;
+  const body = await req.json().catch(() => null);
+  const parsed = invoicePatchSchema.safeParse(body);
+  if (!parsed.success || Object.keys(parsed.data).length === 0) {
+    return NextResponse.json({ error: "Modification de facture invalide." }, { status: 400 });
+  }
 
-  const data: Record<string, unknown> = {};
-  if (status !== undefined)   data.status   = status;
-  if (notes !== undefined)    data.notes    = notes;
-  if (amount !== undefined)   data.amount   = parseFloat(amount);
-  if (client !== undefined)   data.client   = client;
-  if (email !== undefined)    data.email    = email;
-  if (phone !== undefined)    data.phone    = phone;
-  if (project !== undefined)  data.project  = project;
-  if (services !== undefined) data.services = services;
-  if (prices !== undefined)   data.prices   = prices;
-  if (dueDate !== undefined)  data.dueDate  = dueDate ? new Date(dueDate) : null;
+  const data = {
+    ...parsed.data,
+    dueDate: parsed.data.dueDate === undefined
+      ? undefined
+      : parsed.data.dueDate ? new Date(parsed.data.dueDate) : null,
+  };
 
   try {
     const invoice = await prisma.invoice.update({ where: { id }, data });
