@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Send, Mail, MessageCircle, CheckCircle2 } from "lucide-react";
 
@@ -31,8 +31,22 @@ export function Contact() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ mode: "onTouched" });
+
+  useEffect(() => {
+    const handlePrefill = (event: Event) => {
+      const { message } = (event as CustomEvent<{ message?: string }>).detail ?? {};
+      if (!message) return;
+
+      setValue("message", message, { shouldDirty: true, shouldTouch: true });
+      setSubmitStatus("idle");
+    };
+
+    window.addEventListener("contact-prefill", handlePrefill);
+    return () => window.removeEventListener("contact-prefill", handlePrefill);
+  }, [setValue]);
 
   const onSubmit = async (data: FormData) => {
     try {

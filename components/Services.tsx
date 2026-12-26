@@ -2,358 +2,256 @@
 
 import { useState } from "react";
 import {
+  ArrowRight,
+  Code2,
+  Cpu,
+  Gamepad2,
+  Globe2,
   Monitor,
-  ShoppingCart,
-  Code,
-  Mail,
-  Gift,
-  CreditCard,
-  Star,
-  CalendarDays,
-  Wallet,
-  Wrench,
+  PackageCheck,
+  Palette,
   ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Wrench,
 } from "lucide-react";
 
-type PaymentMode = "unique" | "monthly";
+const webOffers = [
+  {
+    icon: Globe2,
+    title: "Site vitrine",
+    price: "Dès 499 €",
+    description: "Une présence professionnelle, pensée pour présenter votre activité et générer des contacts.",
+    details: ["Design responsive", "SEO de base", "Formulaire de contact"],
+  },
+  {
+    icon: ShoppingCart,
+    title: "E-commerce",
+    price: "Sur devis",
+    description: "Une boutique claire et fluide pour vendre vos produits, sans perdre vos visiteurs en route.",
+    details: ["Parcours d'achat", "Paiement sécurisé", "Gestion des produits"],
+  },
+  {
+    icon: Code2,
+    title: "Application sur mesure",
+    price: "Sur devis",
+    description: "Un outil adapté à votre fonctionnement : espace client, réservation, données ou tableau de bord.",
+    details: ["React & Next.js", "Base de données", "Fonctionnalités métier"],
+  },
+];
 
-// Paliers de prix mini du marché freelance FR — servent de base au simulateur
-const projectTypes = [
-  { id: "landing", label: "Landing page (1 page)", price: 499 },
-  { id: "vitrine5", label: "Site vitrine (jusqu'à 5 pages)", price: 799 },
-  { id: "vitrine10", label: "Site vitrine (jusqu'à 10 pages)", price: 1199 },
-  { id: "ecommerce", label: "E-commerce / boutique en ligne", price: 1499 },
+const pcUses = [
+  { value: "Gaming", icon: Gamepad2 },
+  { value: "Création", icon: Palette },
+  { value: "Polyvalent", icon: Monitor },
+  { value: "Bureautique", icon: Cpu },
 ];
 
 export function Services() {
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>("unique");
-  const [months, setMonths] = useState(12);
-  const [selectedType, setSelectedType] = useState(projectTypes[1].id);
-
-  const selectedProject =
-    projectTypes.find((type) => type.id === selectedType) ?? projectTypes[1];
+  const [pcUse, setPcUse] = useState("Gaming");
+  const [budget, setBudget] = useState("");
+  const [delivery, setDelivery] = useState("À définir");
 
   const scrollToContact = () => {
-    const element = document.getElementById("contact");
-    if (element) element.scrollIntoView({ behavior: "smooth" });
+    const message = [
+      "Bonjour,",
+      "",
+      "J'aimerais être accompagné(e) pour une configuration PC sur mesure.",
+      `Usage principal : ${pcUse}.`,
+      budget ? `Budget envisagé : ${budget} €. ` : "Budget envisagé : à définir.",
+      `Remise souhaitée : ${delivery}.`,
+      "",
+      "J'aimerais recevoir une première proposition de configuration.",
+    ].join("\n");
+
+    window.dispatchEvent(new CustomEvent("contact-prefill", { detail: { message } }));
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const services = [
-    {
-      icon: ShoppingCart,
-      title: "Visibilité Google",
-      price: "À partir de 199€",
-      description:
-        "Optimisez votre présence sur Google pour apparaître en premier dans votre ville.",
-      features: [
-        "Optimisation Google Business",
-        "Configuration SEO locale",
-        "Conseils avis clients",
-      ],
-      highlight: false,
-    },
-    {
-      icon: Monitor,
-      title: "Site Web Professionnel",
-      price: "À partir de 499€",
-      description:
-        "Site web professionnel pour présenter votre activité et attirer de nouveaux clients.",
-      features: ["Design responsive", "Optimisé SEO", "Formulaire de contact"],
-      highlight: true,
-    },
-    {
-      icon: Code,
-      title: "Application Web Sur Mesure",
-      price: "Sur devis",
-      description:
-        "Développement full-stack (React, Node.js, SQL) pour des projets ambitieux : espace client, système de réservation, tableau de bord, base de données.",
-      features: [
-        "Front-end React / Next.js",
-        "Back-end & base de données SQL",
-        "Espace client & authentification",
-      ],
-      highlight: false,
-    },
-  ];
-
   return (
-    <section id="services" className="py-20 scroll-mt-16">
+    <section id="services" className="services-ui py-16 sm:py-20 scroll-mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Titre */}
-        <div className="mb-10 max-w-3xl">
+        <div className="max-w-3xl mb-10 sm:mb-12">
           <p className="font-mono text-sm tracking-widest text-purple-600 dark:text-purple-400 mb-3">
             // MES SERVICES
           </p>
           <h2 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mb-4">
-            Mes services
+            Deux façons de vous accompagner.
           </h2>
           <p className="text-lg text-zinc-600 dark:text-zinc-400">
-            Des solutions web adaptées à vos besoins et votre budget, du simple
-            site vitrine aux applications complexes.
+            Un projet web qui fait avancer votre activité, ou un PC assemblé autour de votre usage réel.
           </p>
         </div>
 
-        {/* Toggle global — glissière fluide */}
-        <div className="flex flex-col items-center gap-2 mb-12">
-          <p className="text-xs text-zinc-500 dark:text-zinc-500 uppercase tracking-widest font-medium">
-            Mode de paiement
-          </p>
-
-          {/* Conteneur du toggle */}
-          <div className="relative grid grid-cols-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl p-1 w-full max-w-[280px] sm:max-w-xs mx-auto">
-            {/* Glissière de fond — se déplace selon le mode actif */}
-            <div
-              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-purple-600 shadow-lg transition-transform duration-300 ease-in-out ${
-                paymentMode === "monthly"
-                  ? "translate-x-[calc(100%+8px)]"
-                  : "translate-x-0"
-              }`}
-            />
-
-            {/* Bouton Paiement unique */}
-            <button
-              onClick={() => setPaymentMode("unique")}
-              className={`relative z-10 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-colors duration-300 ${
-                paymentMode === "unique"
-                  ? "text-white"
-                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-              }`}
-            >
-              <Wallet size={14} />
-              Unique
-            </button>
-
-            {/* Bouton Mensuel */}
-            <button
-              onClick={() => setPaymentMode("monthly")}
-              className={`relative z-10 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-colors duration-300 ${
-                paymentMode === "monthly"
-                  ? "text-white"
-                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-              }`}
-            >
-              <CalendarDays size={14} />
-              Mensuel
-            </button>
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 grid place-items-center">
+              <Code2 size={19} />
+            </div>
+            <div>
+              <p className="text-xs font-mono tracking-widest text-purple-600 dark:text-purple-400">01 // WEB</p>
+              <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">Développement web</h3>
+            </div>
           </div>
 
-          {/* Sous-label contextuel */}
-          <p className="text-xs text-purple-600 dark:text-purple-400 h-4 transition-opacity duration-300">
-            {paymentMode === "monthly"
-              ? "Vous devenez propriétaire au dernier versement"
-              : "Acompte 30% à la signature, solde à la livraison"}
-          </p>
-        </div>
-
-        {/* Offre(s) — 3 cartes en paiement unique, simulateur en mensuel */}
-        {paymentMode === "unique" ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto mb-12">
-            {services.map((service, index) => (
-              <div
-                key={index}
-                className={`relative bg-white dark:bg-zinc-900 border rounded-xl p-6 lg:p-8 shadow-sm transition-all duration-300 flex justify-between flex-col ${
-                  service.highlight
-                    ? "border-purple-500 shadow-xl lg:scale-105 lg:z-10"
-                    : "border-zinc-200 dark:border-white/10 hover:shadow-lg dark:hover:shadow-purple-900/20 hover:-translate-y-1"
-                }`}
-              >
-                {/* Badge Populaire */}
-                {service.highlight && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-purple-600 text-white text-sm font-medium px-8 py-1 rounded-full flex items-center gap-2 shadow-md">
-                    <Star size={14} className="text-yellow-300" />
-                    Populaire
-                  </div>
-                )}
-
-                {/* Icône */}
-                <div
-                  className={`w-16 h-16 rounded-lg flex items-center justify-center mb-6 ${
-                    service.highlight
-                      ? "bg-purple-600 text-white"
-                      : "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                  }`}
+          <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
+            {webOffers.map((offer) => {
+              const Icon = offer.icon;
+              return (
+                <article
+                  key={offer.title}
+                  className="flex flex-col bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-white/10 rounded-xl p-6 shadow-sm hover:shadow-lg dark:hover:shadow-purple-900/20 transition-all duration-300 hover:-translate-y-1"
                 >
-                  <service.icon size={28} />
+                  <div className="flex items-start justify-between gap-4 mb-5">
+                    <div className="w-11 h-11 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 grid place-items-center">
+                      <Icon size={21} />
+                    </div>
+                    <span className="text-sm font-semibold text-purple-600 dark:text-purple-400 whitespace-nowrap">
+                      {offer.price}
+                    </span>
+                  </div>
+                  <h4 className="text-lg font-semibold text-zinc-900 dark:text-white mb-2">{offer.title}</h4>
+                  <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{offer.description}</p>
+                  <ul className="mt-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+                    {offer.details.map((detail) => (
+                      <li key={detail} className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+                        {detail}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-zinc-200 dark:border-white/10 bg-white/70 dark:bg-white/5 px-5 py-4">
+            <p className="text-sm text-zinc-600 dark:text-zinc-300">
+              Vous avez un besoin précis ou une idée encore floue ? On construit la bonne solution ensemble.
+            </p>
+            <a href="#contact" className="inline-flex items-center gap-2 text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 whitespace-nowrap group">
+              Parler de mon projet
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            </a>
+          </div>
+
+          <div className="my-12 sm:my-16 border-t border-zinc-200 dark:border-white/10" />
+
+          <div className="relative overflow-hidden rounded-2xl border border-purple-200 dark:border-purple-900/50 bg-gradient-to-br from-purple-50 via-white to-purple-100/70 dark:from-purple-950/40 dark:via-zinc-900 dark:to-purple-950/50 p-6 sm:p-8 lg:p-10">
+            <div aria-hidden="true" className="absolute -right-24 -top-28 w-64 h-64 rounded-full bg-purple-300/30 dark:bg-purple-500/10 blur-3xl" />
+
+            <div className="relative grid lg:grid-cols-[1fr_0.9fr] gap-8 lg:gap-12 items-start">
+              <div>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-11 h-11 rounded-xl bg-purple-600 text-white grid place-items-center shadow-lg shadow-purple-300/50 dark:shadow-purple-950/50">
+                    <Cpu size={23} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-mono tracking-widest text-purple-600 dark:text-purple-400">02 // PC SUR MESURE</p>
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">Nouvelle offre</p>
+                  </div>
                 </div>
 
-                <h3 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">
-                  {service.title}
+                <h3 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white max-w-xl">
+                  Un PC pensé pour ce que vous allez vraiment en faire.
                 </h3>
-
-                <div className="mb-4">
-                  <div
-                    className={`text-2xl font-bold ${
-                      service.highlight
-                        ? "text-purple-600"
-                        : "text-purple-600 dark:text-purple-400"
-                    }`}
-                  >
-                    {service.price}
-                  </div>
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400 flex items-center gap-2 mt-1">
-                    <CreditCard
-                      size={14}
-                      className="text-purple-500 shrink-0"
-                    />
-                    Acompte 30% à la signature, solde à la livraison
-                  </div>
-                </div>
-
-                <p className="text-zinc-600 dark:text-zinc-400 mb-6">
-                  {service.description}
+                <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300 max-w-xl">
+                  Je vous aide à choisir une configuration cohérente, puis je peux assembler et tester la machine.
+                  Pas de composants au hasard, pas de budget gaspillé.
                 </p>
 
-                <ul className="space-y-2 mb-8">
-                  {service.features.map((feature, featureIndex) => (
-                    <li
-                      key={featureIndex}
-                      className={`flex items-center ${
-                        feature.includes("maintenance")
-                          ? "font-medium text-purple-600 dark:text-purple-400"
-                          : "text-zinc-600 dark:text-zinc-400"
-                      }`}
-                    >
-                      <div className="w-1.5 h-1.5 bg-purple-400 dark:bg-purple-500 rounded-full mr-3 shrink-0" />
-                      {feature.includes("maintenance") && (
-                        <Gift size={16} className="mr-2 shrink-0" />
-                      )}
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                <div className="grid sm:grid-cols-3 gap-3 mt-7">
+                  {[
+                    { icon: Sparkles, title: "1. Brief", text: "Usage, budget et préférences." },
+                    { icon: PackageCheck, title: "2. Configuration", text: "Une liste claire, compatible et expliquée." },
+                    { icon: Wrench, title: "3. Montage", text: "Assemblage, tests et remise de la machine." },
+                  ].map((step) => {
+                    const Icon = step.icon;
+                    return (
+                      <div key={step.title} className="rounded-xl bg-white/70 dark:bg-zinc-950/40 border border-white dark:border-white/10 p-4">
+                        <Icon size={18} className="text-purple-600 dark:text-purple-400 mb-3" />
+                        <p className="font-medium text-sm text-zinc-900 dark:text-white">{step.title}</p>
+                        <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 mt-1">{step.text}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="flex items-center gap-2 mt-6 text-sm text-zinc-600 dark:text-zinc-400">
+                  <ShieldCheck size={17} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                  D&apos;abord un devis clair : aucun achat ni paiement avant votre validation.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white dark:bg-zinc-950/80 border border-zinc-200 dark:border-white/10 p-5 sm:p-6 shadow-xl shadow-purple-950/5">
+                <p className="font-semibold text-zinc-900 dark:text-white">Préparer ma demande</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 mb-5">
+                  Quelques informations suffisent pour démarrer la discussion.
+                </p>
+
+                <fieldset>
+                  <legend className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-3">Usage principal</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {pcUses.map(({ value, icon: Icon }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setPcUse(value)}
+                        aria-pressed={pcUse === value}
+                        className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
+                          pcUse === value
+                            ? "border-purple-500 bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-200"
+                            : "border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 hover:border-purple-300 dark:hover:border-purple-700"
+                        }`}
+                      >
+                        <Icon size={16} />
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <label htmlFor="pc-budget" className="block text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mt-5 mb-2">
+                  Budget indicatif
+                </label>
+                <div className="relative">
+                  <input
+                    id="pc-budget"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="50"
+                    value={budget}
+                    onChange={(event) => setBudget(event.target.value)}
+                    placeholder="Ex. 1 500"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 px-3 py-2.5 pr-10 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 dark:focus:ring-purple-900/40 outline-none"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">€</span>
+                </div>
+
+                <label htmlFor="pc-delivery" className="block text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mt-5 mb-2">
+                  Remise souhaitée
+                </label>
+                <select
+                  id="pc-delivery"
+                  value={delivery}
+                  onChange={(event) => setDelivery(event.target.value)}
+                  className="w-full rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 px-3 py-2.5 text-sm text-zinc-900 dark:text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-100 dark:focus:ring-purple-900/40 outline-none"
+                >
+                  <option>À définir</option>
+                  <option>Remise en main propre</option>
+                  <option>Expédition</option>
+                </select>
 
                 <button
+                  type="button"
                   onClick={scrollToContact}
-                  className={`w-full px-6 py-3 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 ${
-                    service.highlight
-                      ? "bg-purple-600 dark:bg-purple-500 text-white hover:bg-purple-700 dark:hover:bg-purple-600 hover:shadow-lg hover:shadow-purple-200 dark:hover:shadow-purple-900/50"
-                      : "bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-purple-600 dark:text-purple-400 hover:bg-zinc-200 dark:hover:bg-white/10"
-                  }`}
+                  className="w-full mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 dark:bg-purple-500 px-5 py-3 text-sm font-medium text-white hover:bg-purple-700 dark:hover:bg-purple-600 transition-colors group"
                 >
-                  <Mail size={18} />
-                  Démarrer mon projet
+                  Demander ma configuration
+                  <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-12 items-stretch">
-            {/* Sélecteur de prestation */}
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl p-6 lg:p-8 shadow-sm">
-              <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-1">
-                Quel type de projet ?
-              </h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6">
-                Sélectionnez pour estimer un prix de départ
-              </p>
-
-              <div className="space-y-3">
-                {projectTypes.map((type) => (
-                  <label
-                    key={type.id}
-                    className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors ${
-                      selectedType === type.id
-                        ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                        : "border-zinc-200 dark:border-white/10 hover:border-purple-300 dark:hover:border-purple-700"
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="projectType"
-                        checked={selectedType === type.id}
-                        onChange={() => setSelectedType(type.id)}
-                        className="accent-purple-600 shrink-0"
-                      />
-                      <span className="text-sm text-zinc-900 dark:text-white">
-                        {type.label}
-                      </span>
-                    </span>
-                    <span className="text-sm font-bold text-purple-600 dark:text-purple-400 pl-7 sm:pl-0">
-                      À partir de {type.price}€
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Simulateur de mensualités */}
-            <div className="relative bg-white dark:bg-zinc-900 border border-purple-500 rounded-xl p-6 lg:p-8 shadow-xl">
-              <div className="w-16 h-16 rounded-lg flex items-center justify-center mb-6 bg-purple-600 text-white mx-auto">
-                <Monitor size={28} />
-              </div>
-
-              <h3 className="text-xl font-semibold text-zinc-900 dark:text-white text-center mb-1">
-                {selectedProject.label}
-              </h3>
-              <p className="text-zinc-600 dark:text-zinc-400 text-center mb-8">
-                Choisissez votre durée de paiement
-              </p>
-
-              <input
-                type="range"
-                min={1}
-                max={12}
-                value={months}
-                onChange={(e) => setMonths(Number(e.target.value))}
-                className="w-full accent-purple-600"
-                aria-label="Nombre de mensualités"
-              />
-              <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-8 mt-2">
-                <span>1 fois</span>
-                <span>12 mois</span>
-              </div>
-
-              <div className="text-center mb-4">
-                <div className="text-lg sm:text-xl md:text-2xl font-bold text-purple-600 dark:text-purple-400 whitespace-nowrap">
-                  {months === 1
-                    ? `À partir de ${selectedProject.price}€`
-                    : `À partir de ${Math.ceil(selectedProject.price / months)}€/mois`}
-                </div>
-                <div className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
-                  {months === 1
-                    ? "Paiement en 1 fois"
-                    : `sur ${months} mensualités`}
-                </div>
-              </div>
-
-              <p className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 mb-8">
-                <CreditCard size={14} className="text-purple-500 shrink-0" />À
-                partir de {selectedProject.price}€ au total, sans frais
-                supplémentaires
-              </p>
-
-              <button
-                onClick={scrollToContact}
-                className="w-full px-6 py-3 rounded-lg flex items-center justify-center gap-2 bg-purple-600 dark:bg-purple-500 text-white hover:bg-purple-700 dark:hover:bg-purple-600 hover:shadow-lg hover:shadow-purple-200 dark:hover:shadow-purple-900/50 transition-all duration-300"
-              >
-                <Mail size={18} />
-                Démarrer mon projet
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Carte Maintenance mensuelle */}
-        <div className="max-w-3xl mx-auto">
-          <div className="bg-purple-50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 rounded-2xl p-8 lg:p-10 text-center shadow-sm">
-            <div className="w-16 h-16 rounded-xl bg-purple-600 flex items-center justify-center mx-auto mb-6">
-              <Wrench size={28} className="text-white" />
-            </div>
-
-            <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mb-1">
-              Maintenance mensuelle
-            </h3>
-            <p className="text-purple-600 dark:text-purple-400 font-semibold mb-4">
-              Adaptée à votre budget
-            </p>
-
-            <div className="flex items-center justify-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 flex-wrap mb-8">
-              <ShieldCheck size={16} className="text-purple-500 dark:text-purple-400 shrink-0" />
-              <span>
-                Hébergement inclus · Support prioritaire · Corrections de bugs
-                &amp; sécurité
-              </span>
             </div>
           </div>
         </div>

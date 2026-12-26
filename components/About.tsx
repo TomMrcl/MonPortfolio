@@ -1,75 +1,56 @@
-// Utilisation d'une image placeholder plus simple pour éviter les problèmes de chargement
-
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+
+const strengths = ["React & Next.js", "Sites sur mesure", "Accompagnement direct"];
 
 export function About() {
   return (
-    <section
-      id="about"
-      className="py-20 scroll-mt-16"
-    >
+    <section id="about" className="py-16 sm:py-20 scroll-mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="text-center md:text-left">
-              <div className="w-48 h-48 mx-auto md:mx-0 mb-8 relative">
-                <div className="w-full h-full rounded-full shadow-lg flex items-center justify-center overflow-hidden object-cover ring-4 ring-purple-300 dark:ring-purple-800">
-                  <Image
-                    src="/Moi2.png"
-                    alt="Tom Marchal, développeur web freelance"
-                    width={300}
-                    height={300}
-                    className="object-cover w-full h-full"
-                  />
-                </div>
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-400/20 to-transparent"></div>
-              </div>
+        <div className="max-w-4xl mx-auto grid md:grid-cols-[180px_1fr] gap-8 md:gap-12 items-center">
+          <div className="w-36 h-36 sm:w-44 sm:h-44 mx-auto md:mx-0 relative">
+            <div className="w-full h-full rounded-full shadow-lg overflow-hidden ring-4 ring-purple-300 dark:ring-purple-800">
+              <Image
+                src="/Moi2.png"
+                alt="Tom Marchal, développeur web freelance"
+                width={300}
+                height={300}
+                className="object-cover w-full h-full"
+              />
             </div>
+            <div aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-400/20 to-transparent" />
+          </div>
 
-            <div>
-              <p className="font-mono text-sm tracking-widest text-purple-600 dark:text-purple-400 mb-3">
-                // À PROPOS
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mb-6">
-                À propos
-              </h2>
+          <div>
+            <p className="font-mono text-sm tracking-widest text-purple-600 dark:text-purple-400 mb-3">
+              // À PROPOS
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mb-4">
+              Un interlocuteur, du brief à la mise en ligne.
+            </h2>
+            <p className="text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl">
+              Je suis Tom, développeur web freelance. J&apos;aide les indépendants et petites
+              entreprises à transformer une idée en présence en ligne claire, rapide et utile.
+            </p>
 
-              <p className="text-lg text-zinc-800 dark:text-zinc-200 mb-6 leading-relaxed">
-                Je suis{" "}
-                <span className="text-purple-600 dark:text-purple-400">
-                  Tom
+            <div className="flex flex-wrap gap-2 mt-6">
+              {strengths.map((strength) => (
+                <span
+                  key={strength}
+                  className="rounded-full border border-zinc-200 dark:border-white/10 bg-white/70 dark:bg-white/5 px-3 py-1.5 text-sm text-zinc-600 dark:text-zinc-300"
+                >
+                  {strength}
                 </span>
-                , développeur web passionné spécialisé en React. J'aide les
-                indépendants et petites entreprises à avoir une présence en
-                ligne moderne et efficace.
-              </p>
-
-              <p className="text-zinc-600 dark:text-zinc-400 mb-8 leading-relaxed">
-                Titulaire d'un Titre RNCP Niveau 5 Développeur Web et Web
-                Mobile, je poursuivrai ma formation dès septembre avec un
-                RNCP Niveau 6 pour évoluer vers un profil
-                full-stack complet. Je me concentre sur la création de sites
-                performants, accessibles et parfaitement adaptés aux besoins
-                de mes clients.
-              </p>
-
-              <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl p-3 sm:p-4 shadow-sm">
-                  <div className="text-2xl text-purple-600 dark:text-purple-400 mb-2">
-                    30+
-                  </div>
-                  <div className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">Projets réalisés</div>
-                </div>
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl p-3 sm:p-4 shadow-sm">
-                  <div className="text-2xl text-purple-600 dark:text-purple-400 mb-2">
-                    3+
-                  </div>
-                  <div className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
-                    Années d'expérience
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
+
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 mt-7 text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors group"
+            >
+              Parler de votre projet
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            </a>
           </div>
         </div>
       </div>
